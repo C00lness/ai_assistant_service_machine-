@@ -1,0 +1,27 @@
+services:
+  postgres-ai:
+    image: pgvector/pgvector:pg16
+    container_name: ai_postgres
+    environment:
+      POSTGRES_DB: ai_db
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5433:5432" # Внешний порт 5433, чтобы не пересекался с твоим основным Postgres на 5432
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai_ollama
+    ports:
+      - "11434:11434"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  pgvector_data:
+  ollama_data:

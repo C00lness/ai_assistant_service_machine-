@@ -1,0 +1,35 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: ai-assistant-service
+  threads:
+    virtual:
+      enabled: true # Как и в твоих остальных сервисах — используем Virtual Threads
+  datasource:
+    url: jdbc:postgresql://localhost:5433/ai_db
+    username: appuser
+    password: secret
+    driver-class-name: org.postgresql.Driver
+
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: qwen2.5:7b # Если скачал 3b — поменяй на qwen2.5:3b
+          temperature: 0.1  # Низкая температура = минимум фантазий, строже ответы
+      embedding:
+        options:
+          model: nomic-embed-text
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 768 # Размерность вектора для модели nomic-embed-text
+        initialize-schema: true # Spring AI сам создаст таблицу vector_store в Postgres
+integration:
+  program-service:
+    url: http://localhost:8082
+    mock-mode: true # Пока тестируем автономно; на Вечере 4 поставим false
