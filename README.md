@@ -23,10 +23,9 @@ AI Assistant Service (RAG + Tool Calling Agent)
    docker-compose up -d
    docker exec -it ai_ollama ollama pull qwen2.5:7b
    docker exec -it ai_ollama ollama pull nomic-embed-text
-   Используйте код с осторожностью.
+
 2. Запустить Spring Boot приложение (порт 8083):bash
    mvn spring-boot:run
-   Используйте код с осторожностью.
 3. Отправить запрос на диагностику:bash
    curl -X POST "http://localhost:8083/api/ai/diagnose" \
    -H "Content-Type: application/json" \
