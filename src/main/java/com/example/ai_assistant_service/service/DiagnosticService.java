@@ -2,11 +2,15 @@ package com.example.ai_assistant_service.service;
 
 import com.example.ai_assistant_service.dto.DiagnosisRequest;
 import com.example.ai_assistant_service.dto.DiagnosisResponse;
+import com.example.ai_assistant_service.kafka.AiEventProducer;
 import com.example.ai_assistant_service.tools.MachineDiagnosticTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -26,8 +30,9 @@ public class DiagnosticService {
             4. Отвечай строго на русском языке. Поле severity заполни одним из значений: LOW, MEDIUM, CRITICAL.
 
             """;
-
-    public DiagnosticService(ChatClient.Builder builder, VectorStore vectorStore, MachineDiagnosticTools tools) {
+    private final AiEventProducer aiEventProducer;
+    public DiagnosticService(ChatClient.Builder builder, VectorStore vectorStore, MachineDiagnosticTools tools, AiEventProducer aiEventProducer) {
+        this.aiEventProducer = aiEventProducer;
         this.chatClient = builder
                 .defaultSystem(SYSTEM_PROMPT)
                 .defaultTools(tools)
@@ -46,10 +51,28 @@ public class DiagnosticService {
                 request.programId() != null ? request.programId() : "не указан",
                 request.symptoms() != null ? request.symptoms() : "не указаны"
         );
-
-        return chatClient.prompt()
+        DiagnosisResponse response = chatClient.prompt()
                 .user(userMessage)
                 .call()
                 .entity(DiagnosisResponse.class);
+
+//        return chatClient.prompt()
+//                .user(userMessage)
+//                .call()
+//                .entity(DiagnosisResponse.class);
+        String username = extractUsername();
+        String summary = String.format("Диагностика %s [%s]", response.errorCode(), response.severity());
+        aiEventProducer.sendDiagnosticEvent(request.programId(), summary, username);
+
+        return response;
+    }
+
+    private String extractUsername() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth instanceof JwtAuthenticationToken jwtAuth) {
+            String preferredUsername = jwtAuth.getToken().getClaimAsString("preferred_username");
+            return preferredUsername != null ? preferredUsername : auth.getName();
+        }
+        return "operator";
     }
 }

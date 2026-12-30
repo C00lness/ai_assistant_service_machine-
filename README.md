@@ -36,6 +36,11 @@ AI Assistant Service (RAG + Tool Calling Agent)
 Roadmap
 
 • [x] Локальный инференс на Ollama + векторное хранилище pgvector
+
 • [x] Семантический чанкинг и RAG-поиск по регламенту станка
+
 • [x] Tool Calling (@Tool) для анализа параметров активной программы гибки
-• [ ] Интеграция с api-gateway, проверка JWT через Keycloak и отправка событий аудита в Apache Kafka
+
+• [x] Интеграция с api-gateway, проверка JWT через Keycloak и отправка событий аудита в Apache Kafka
+
+• [x] Тесты на Testcontainers

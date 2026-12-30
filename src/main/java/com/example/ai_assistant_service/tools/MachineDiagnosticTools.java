@@ -6,6 +6,10 @@ import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -19,7 +23,7 @@ public class MachineDiagnosticTools {
     private final boolean mockMode;
 
     public MachineDiagnosticTools(
-            @Value("${integration.program-service.url}") String programServiceUrl,
+            @Value("${integration.program-service.url:http://localhost:8082}") String programServiceUrl,
             @Value("${integration.program-service.mock-mode}") boolean mockMode) {
         this.restClient = RestClient.builder().baseUrl(programServiceUrl).build();
         this.mockMode = mockMode;
@@ -57,7 +61,15 @@ public class MachineDiagnosticTools {
 
         return restClient.get()
                 .uri("/api/programs/status/{status}", "ACTIVE")
+                .headers(this::applyAuthHeader)
                 .retrieve()
                 .body(new ParameterizedTypeReference<>() {});
+    }
+
+    private void applyAuthHeader(HttpHeaders headers) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication instanceof JwtAuthenticationToken jwtAuth) {
+            headers.setBearerAuth(jwtAuth.getToken().getTokenValue());
+        }
     }
 }

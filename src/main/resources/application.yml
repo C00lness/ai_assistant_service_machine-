@@ -6,13 +6,22 @@ spring:
     name: ai-assistant-service
   threads:
     virtual:
-      enabled: true # Как и в твоих остальных сервисах — используем Virtual Threads
+      enabled: true
   datasource:
     url: jdbc:postgresql://localhost:5433/ai_db
     username: appuser
     password: secret
     driver-class-name: org.postgresql.Driver
-
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/realm
   ai:
     ollama:
       base-url: http://localhost:11434
@@ -27,9 +36,14 @@ spring:
       pgvector:
         index-type: HNSW
         distance-type: COSINE_DISTANCE
-        dimensions: 768 # Размерность вектора для модели nomic-embed-text
-        initialize-schema: true # Spring AI сам создаст таблицу vector_store в Postgres
+        dimensions: 768
+        initialize-schema: true
+  management:
+    endpoints:
+      web:
+        exposure:
+          include: health,info,prometheus
 integration:
   program-service:
     url: http://localhost:8082
-    mock-mode: true # Пока тестируем автономно; на Вечере 4 поставим false
+    mock-mode: false
