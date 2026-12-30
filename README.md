@@ -31,7 +31,6 @@ AI Assistant Service (RAG + Tool Calling Agent)
    curl -X POST "http://localhost:8083/api/ai/diagnose" \
    -H "Content-Type: application/json" \
    -d '{"errorCode": "E-101", "symptoms": "пресс остановился при гибке"}'
-   Используйте код с осторожностью.
 
 Roadmap
 
